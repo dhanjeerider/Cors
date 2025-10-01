@@ -1,6 +1,7 @@
 'use server';
 
 import { z } from 'zod';
+import { generateVideoEmbedCode } from '@/ai/flows/generate-video-embed-code';
 
 const VideoUrlSchema = z.object({
   videoUrl: z.string().url({ message: "Please enter a valid URL." }),
@@ -20,9 +21,7 @@ export async function processVideoUrl(prevState: any, formData: FormData) {
   }
 
   try {
-    // The 'proxied' URL will be handled by the iframe's src attribute pointing to our new API route.
-    const proxiedUrl = `/api/proxy?url=${encodeURIComponent(validatedFields.data.videoUrl)}`;
-    const embedCode = `<iframe width="100%" height="100%" sandbox="allow-scripts allow-same-origin" allowfullscreen src="${proxiedUrl}"></iframe>`;
+    const { embedCode } = await generateVideoEmbedCode({ videoUrl: validatedFields.data.videoUrl });
 
     return {
       error: '',
@@ -31,7 +30,7 @@ export async function processVideoUrl(prevState: any, formData: FormData) {
     };
   } catch (e: any) {
     console.error(e);
-    const errorMessage = e.message || "Failed to process URL. Please check the URL and try again.";
+    const errorMessage = e.message || "Failed to generate embed code. Please check the URL and try again.";
     return {
       error: errorMessage,
       embedCode: '',

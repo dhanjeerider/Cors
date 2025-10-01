@@ -66,9 +66,9 @@ export function VideoProcessor() {
     <div className="space-y-8">
       <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
         <CardHeader>
-          <CardTitle>Enter URL to Bypass</CardTitle>
+          <CardTitle>Enter Video URL</CardTitle>
           <CardDescription>
-            Paste the URL of the website you want to embed.
+            Paste the URL of the video you want to embed. The AI will generate the correct embed code.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -82,7 +82,7 @@ export function VideoProcessor() {
                     <div className="relative">
                       <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                       <FormControl>
-                        <Input placeholder="https://example.com/page-with-video" className="pl-10" {...field} />
+                        <Input placeholder="https://example.com/video" className="pl-10" {...field} />
                       </FormControl>
                     </div>
                     <FormMessage />
@@ -91,9 +91,9 @@ export function VideoProcessor() {
               />
               <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
                 {isPending ? (
-                  <> <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing... </>
+                  <> <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating... </>
                 ) : (
-                  <> <Play className="mr-2 h-4 w-4" /> Process URL </>
+                  <> <Play className="mr-2 h-4 w-4" /> Generate Embed Code </>
                 )}
               </Button>
             </form>
@@ -105,8 +105,8 @@ export function VideoProcessor() {
         <div className="space-y-8 animate-in fade-in duration-500">
           <Card>
             <CardHeader>
-              <CardTitle>Embedded Content</CardTitle>
-              <CardDescription>Your URL is now embedded and should bypass CORS issues.</CardDescription>
+              <CardTitle>Embedded Video</CardTitle>
+              <CardDescription>Your video is now embedded and should bypass CORS issues.</CardDescription>
             </CardHeader>
             <CardContent>
               <div
@@ -121,7 +121,7 @@ export function VideoProcessor() {
               <div className="flex items-center justify-between">
                 <div className="space-y-1.5">
                   <CardTitle>Embed Code</CardTitle>
-                  <CardDescription>Copy this code to embed the content elsewhere.</CardDescription>
+                  <CardDescription>Copy this code to embed the video elsewhere.</CardDescription>
                 </div>
                 <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy embed code">
                   <Copy className="h-5 w-5 text-accent" />
