@@ -12,7 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const GenerateVideoEmbedCodeInputSchema = z.object({
-  videoUrl: z.string().url().describe('The URL of the video to embed.'),
+  videoUrl: z.string().describe('The URL of the video to embed.'),
 });
 export type GenerateVideoEmbedCodeInput = z.infer<typeof GenerateVideoEmbedCodeInputSchema>;
 
@@ -33,10 +33,12 @@ const prompt = ai.definePrompt({
 
 Video URL: {{{videoUrl}}}
 
+The iframe should have sandbox attributes to allow scripts and same-origin policies. It should also be allowed to go fullscreen. The width and height should be set to 100%.
+
 Please return only the <iframe> tag.
 
 Example:
-<iframe width=\"100%\" height=\"100%\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen src=\"{{{videoUrl}}}\"></iframe>`,
+<iframe width="100%" height="100%" sandbox="allow-scripts allow-same-origin" allowfullscreen src="{{{videoUrl}}}"></iframe>`,
 });
 
 const generateVideoEmbedCodeFlow = ai.defineFlow(

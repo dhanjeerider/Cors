@@ -39,7 +39,8 @@ export async function processVideoUrl(prevState: any, formData: FormData) {
     });
 
     const { firestore } = initializeFirebase();
-    const videoId = doc(doc(firestore, 'users', userId)).id;
+    // This creates a new random ID for each document.
+    const videoId = doc(collection(firestore, `users/${userId}/proxiedVideos`)).id;
     const proxiedVideoRef = doc(firestore, `users/${userId}/proxiedVideos`, videoId);
 
     const newProxiedVideo = {
@@ -62,10 +63,11 @@ export async function processVideoUrl(prevState: any, formData: FormData) {
       embedCode,
       videoUrl: validatedFields.data.videoUrl,
     };
-  } catch (e) {
+  } catch (e: any) {
     console.error(e);
+    const errorMessage = e.message || "Failed to generate embed code. Please check the URL and try again.";
     return {
-      error: 'Failed to generate embed code. Please check the URL and try again.',
+      error: errorMessage,
       embedCode: '',
       videoUrl: '',
     };
