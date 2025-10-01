@@ -1,0 +1,54 @@
+/**
+ * @fileoverview Firestore Security Rules for ProxiedVideo entries.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model. Each user can only access the `ProxiedVideo` entries under their own `/users/{userId}` path.
+ *
+ * Data Structure:
+ * All `ProxiedVideo` data is nested under `/users/{userId}/proxiedVideos/{proxiedVideoId}`. The `userId` segment in the path represents the owner of the data.
+ *
+ * Key Security Decisions:
+ * - User listing is allowed only for a user's own data (i.e., listing videos under their own user ID).
+ * - All write operations require a verified, signed-in user.
+ * - The rules validate the `id` field on `create` to ensure it matches the `userId` in the path.
+ * - The rules enforce immutability of the `id` field on `update` to prevent ownership transfer.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secures the proxiedVideos collection to enforce user-based ownership.
+     * @path /users/{userId}/proxiedVideos/{proxiedVideoId}
+     * @allow (create) - Authenticated user creates a new proxiedVideo under their own user ID. Example: request.auth.uid == 'user123' and resource.data.id == 'user123'
+     * @allow (get) - Authenticated user retrieves a proxiedVideo under their own user ID. Example: request.auth.uid == 'user123'
+     * @allow (list) - Authenticated user lists proxiedVideos under their own user ID. Example: request.auth.uid == 'user123'
+     * @allow (update) - Authenticated user updates a proxiedVideo under their own user ID. Example: request.auth.uid == 'user123'
+     * @allow (delete) - Authenticated user deletes a proxiedVideo under their own user ID. Example: request.auth.uid == 'user123'
+     * @deny (create) - Authenticated user attempts to create a proxiedVideo under a different user ID. Example: request.auth.uid == 'user456' but the path is /users/user123/...
+     * @deny (update) - Authenticated user attempts to update a proxiedVideo under a different user ID. Example: request.auth.uid == 'user456' but the path is /users/user123/...
+     * @deny (delete) - Authenticated user attempts to delete a proxiedVideo under a different user ID. Example: request.auth.uid == 'user456' but the path is /users/user123/...
+     * @principle Enforces document ownership for writes, restricts access to a user's own data tree, and validates relational integrity between documents.
+     */
+    match /users/{userId}/proxiedVideos/{proxiedVideoId} {
+      // Helper function to check if the request is made by the owner of the document.
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+       // Helper function to check if the request is made by the owner of the existing document.
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      // Read rules
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+
+      // Write rules
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}

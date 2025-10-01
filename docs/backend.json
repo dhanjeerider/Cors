@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "ProxiedVideo": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ProxiedVideo",
+      "type": "object",
+      "description": "Represents a video URL that has been processed to bypass CORS restrictions, along with its generated embed code.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ProxiedVideo entry."
+        },
+        "originalUrl": {
+          "type": "string",
+          "description": "The original video URL that was subject to CORS restriction.",
+          "format": "uri"
+        },
+        "proxiedUrl": {
+          "type": "string",
+          "description": "The proxied video URL that bypasses CORS restrictions.",
+          "format": "uri"
+        },
+        "embedCode": {
+          "type": "string",
+          "description": "The generated HTML embed code for the proxied video."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the proxied video entry was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "originalUrl",
+        "proxiedUrl",
+        "embedCode",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/proxiedVideos/{proxiedVideoId}",
+        "definition": {
+          "entityName": "ProxiedVideo",
+          "schema": {
+            "$ref": "#/backend/entities/ProxiedVideo"
+          },
+          "description": "Stores proxied video information for a specific user. Enables path-based ownership for straightforward security rules. The 'userId' parameter identifies the owner of the proxied video, and the 'proxiedVideoId' is the unique identifier for the video entry. No denormalization is needed as security is enforced through path ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user who owns the proxied video."
+            },
+            {
+              "name": "proxiedVideoId",
+              "description": "The unique ID of the proxied video entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to store proxied video information securely and efficiently.  It leverages path-based ownership for managing user-submitted video URLs and their corresponding proxied versions and embed codes. This design prioritizes authorization independence by not relying on `get()` calls in security rules. All documents in the `proxiedVideos` collection share the same security requirements (homogenous security posture). The structure supports required QAPs through the consistent application of path-based ownership, allowing secure `list` operations within a user's owned data."
+  }
+}
