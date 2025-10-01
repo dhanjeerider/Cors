@@ -3,8 +3,8 @@ import { Zap } from 'lucide-react';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 sm:p-8">
-      <div className="w-full max-w-4xl space-y-8">
+    <main className="flex min-h-screen w-full flex-col items-start justify-start bg-background p-4 sm:p-8">
+      <div className="w-full max-w-7xl mx-auto space-y-8">
         <header className="text-center">
           <h1 className="flex items-center justify-center gap-3 text-4xl font-bold tracking-tight text-primary sm:text-5xl md:text-6xl">
             <Zap className="h-10 w-10" />

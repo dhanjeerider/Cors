@@ -29,14 +29,14 @@ const prompt = ai.definePrompt({
   name: 'generateVideoEmbedCodePrompt',
   input: {schema: GenerateVideoEmbedCodeInputSchema},
   output: {schema: GenerateVideoEmbedCodeOutputSchema},
-  prompt: `You are an expert in generating video embed code. Given a video URL, generate the appropriate <video> tag to embed the video, ensuring CORS is bypassed by using "crossorigin=\"anonymous\"".
+  prompt: `You are an expert in generating video embed code. Given a video URL, generate the appropriate <iframe> tag to embed the video.
 
 Video URL: {{{videoUrl}}}
 
-Please return only the <video> tag.
+Please return only the <iframe> tag.
 
 Example:
-<video width=\"640\" height=\"360\" controls crossorigin=\"anonymous\" src=\"{{{videoUrl}}}\"></video>`,
+<iframe width=\"100%\" height=\"100%\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen src=\"{{{videoUrl}}}\"></iframe>`,
 });
 
 const generateVideoEmbedCodeFlow = ai.defineFlow(
