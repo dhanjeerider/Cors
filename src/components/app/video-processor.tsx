@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Copy, Link as LinkIcon, Loader2, Play } from 'lucide-react';
-import { processVideoUrl } from '@/app/actions';
+import { Copy, Link as LinkIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
@@ -18,16 +17,9 @@ const FormSchema = z.object({
 
 type FormValues = z.infer<typeof FormSchema>;
 
-type ServerState = {
-  error: string;
-  embedCode: string;
-  videoUrl: string;
-}
-
 export function VideoProcessor() {
-  const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
-  const [serverState, setServerState] = useState<ServerState>({ error: '', embedCode: '', videoUrl: '' });
+  const [embedCode, setEmbedCode] = useState<string>('');
   
   const form = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
@@ -35,26 +27,14 @@ export function VideoProcessor() {
   });
 
   const onSubmit = (data: FormValues) => {
-    startTransition(async () => {
-      const formData = new FormData();
-      formData.append('videoUrl', data.videoUrl);
-      const result = await processVideoUrl(null, formData);
-      setServerState(result);
-      if (result.error) {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: result.error,
-        });
-      } else {
-        form.reset();
-      }
-    });
+    const proxiedUrl = `/api/proxy?url=${encodeURIComponent(data.videoUrl)}`;
+    const generatedEmbedCode = `<iframe width="100%" height="100%" sandbox="allow-scripts allow-same-origin" allowfullscreen src="${proxiedUrl}"></iframe>`;
+    setEmbedCode(generatedEmbedCode);
   };
 
   const handleCopy = () => {
-    if (serverState.embedCode) {
-      navigator.clipboard.writeText(serverState.embedCode);
+    if (embedCode) {
+      navigator.clipboard.writeText(embedCode);
       toast({
         title: 'Copied!',
         description: 'Embed code copied to clipboard.',
@@ -68,7 +48,7 @@ export function VideoProcessor() {
         <CardHeader>
           <CardTitle>Enter Video URL</CardTitle>
           <CardDescription>
-            Paste the URL of the video you want to embed. The AI will generate the correct embed code.
+            Paste the URL of the video you want to embed.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -89,19 +69,15 @@ export function VideoProcessor() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
-                {isPending ? (
-                  <> <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Generating... </>
-                ) : (
-                  <> <Play className="mr-2 h-4 w-4" /> Generate Embed Code </>
-                )}
+              <Button type="submit" className="w-full sm:w-auto">
+                Generate Embed Code
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
 
-      {serverState.embedCode && (
+      {embedCode && (
         <div className="space-y-8 animate-in fade-in duration-500">
           <Card>
             <CardHeader>
@@ -111,7 +87,7 @@ export function VideoProcessor() {
             <CardContent>
               <div
                 className="aspect-video w-full overflow-hidden rounded-lg bg-black"
-                dangerouslySetInnerHTML={{ __html: serverState.embedCode.replace(/width="[^"]*"/, 'width="100%"').replace(/height="[^"]*"/, 'height="100%"') }}
+                dangerouslySetInnerHTML={{ __html: embedCode }}
               />
             </CardContent>
           </Card>
@@ -132,7 +108,7 @@ export function VideoProcessor() {
             <CardContent>
               <div className="relative">
                 <pre className="w-full overflow-x-auto rounded-md bg-secondary p-4 font-mono text-sm text-secondary-foreground">
-                  <code>{serverState.embedCode}</code>
+                  <code>{embedCode}</code>
                 </pre>
               </div>
             </CardContent>

@@ -11,7 +11,7 @@ export default function Home() {
             BypassIt
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Play videos without CORS issues. Paste a video URL, generate an embed code, and watch it directly.
+            Play videos without CORS issues. Paste a video URL to get a proxied embed link.
           </p>
         </header>
         
