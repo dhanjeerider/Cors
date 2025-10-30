@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'BypassIt',
-  description: 'A sleek, functional web-based CORS bypass proxy to play videos typically blocked in iframes.',
+  title: 'Indian TMDB Proxy',
+  description: 'A simple, open-source reverse proxy for The Movie Database API. Bypass ISP blocking in India and get fast loading CDN JSON responses.',
 };
 
 export default function RootLayout({
